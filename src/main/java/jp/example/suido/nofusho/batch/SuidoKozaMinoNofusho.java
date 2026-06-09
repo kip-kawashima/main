@@ -66,16 +66,11 @@ public class SuidoKozaMinoNofusho {
                 new MakieyaSQL.MakieyaArgument().add("batchno", key.getBatchno()),
                 int.class);
 
-        // QRコード発行管理テーブルの登録有無を取得
-        int qrcodeFlg = MakieyaSQL.getCount("GetCountQrcodeFlg",
-                new MakieyaSQL.MakieyaArgument().add("batchno", key.getBatchno()),
-                int.class);
-
         // 納付書種を R4G 系に変換
         int nofushoShu = NofushoCommonUtilsEx.convNofushoshuEx(key.getNofushoshu());
 
         // フォーム情報を設定
-        FormConfig targetForm     = getFormConfig(nofushoShu, elmarkprint, qrcodeFlg);
+        FormConfig targetForm     = getFormConfig(nofushoShu, elmarkprint);
         FormConfig targetTForm    = getFormConfigTsuchi(nofushoShu);
         FormConfig targetFormList = getFormConfigList(nofushoShu);
         FileConfig targetFileList = getFileConfigList(nofushoShu);
@@ -123,35 +118,33 @@ public class SuidoKozaMinoNofusho {
     }
 
     /**
-     * 納付書種・eLマーク・QRフラグに応じたフォーム設定を返す。
+     * 納付書種・eLマークに応じたフォーム設定を返す。
      *
-     * <p>EL/QR帳票選択は {@code elmarkprint} と {@code qrcodeFlg} の両方が
-     * 条件を満たす場合のみ QR 対応帳票を選択する（他クラスと同等の判定）。</p>
+     * <p>口座振替不能納付書では、eLマーク印字対象時はQR対応帳票を選択する。</p>
      *
      * @param nofushoshu  納付書種（R4G 変換済み）
      * @param elmarkprint eLマーク印字フラグ
-     * @param qrcodeFlg   QRコードフラグ（1以上:あり、0:なし）
      * @return フォーム設定
      */
-    FormConfig getFormConfig(int nofushoshu, int elmarkprint, int qrcodeFlg) {
+    FormConfig getFormConfig(int nofushoshu, int elmarkprint) {
         FormConfig targetForm;
         switch (EnumNofushoShuEx.cast(nofushoshu)) {
             case JOSUINOFUSHO:
-                if (elmarkprint == cElmarkPrintOk_ && qrcodeFlg != 0) {
+                if (elmarkprint == cElmarkPrintOk_) {
                     targetForm = FORM_CONFIG[cFORMJOSUIQREL_];
                 } else {
                     targetForm = FORM_CONFIG[cFORMJOSUI_];
                 }
                 break;
             case GESUINOFUSHO:
-                if (elmarkprint == cElmarkPrintOk_ && qrcodeFlg != 0) {
+                if (elmarkprint == cElmarkPrintOk_) {
                     targetForm = FORM_CONFIG[cFORMGESUIQREL_];
                 } else {
                     targetForm = FORM_CONFIG[cFORMGESUI_];
                 }
                 break;
             case JOGESUINOFUSHO:
-                if (elmarkprint == cElmarkPrintOk_ && qrcodeFlg != 0) {
+                if (elmarkprint == cElmarkPrintOk_) {
                     targetForm = FORM_CONFIG[cFORMJOGESUIQREL_];
                 } else {
                     targetForm = FORM_CONFIG[cFORMJOGESUI_];
